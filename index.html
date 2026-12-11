@@ -13,7 +13,7 @@ const GROUPS={C:[],T:[],B:[]};
 let CFG={years:['C','T'],groups:GROUPS,open:true};
 const KEY='pa_new_student_v1';
 let F={name:'',sp:'',pp:'',year:'',groupId:'',groupName:'',groupType:'',pvOk:false,pvTime:'',note:'',ok:false},cur=0,sent=null;
-try{Object.assign(F,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+try{Object.assign(F,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}if(F.groupId==='other')F.groupId='';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(F))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -50,22 +50,22 @@ const STEPS=[
   <label class="field">رقم موبايل ولي الأمر (واتساب)<small>ولي الأمر هيوصله تقرير ابنه ومتابعته</small>
   <input class="input ltr" id="pp" inputmode="numeric" placeholder="01xxxxxxxxx" value="${esc(F.pp)}" maxlength="16"></label><div class="err" id="e_pp"></div>
   <div class="note">راجع الأرقام كويس، أي رقم غلط معناه إن الرسايل مش هتوصل.</div>`},
- {t:'السنة والمجموعة',check(){if(!F.year)return{year:'اختار سنتك الدراسية.'};if(!F.groupId)return{grp:'اختار الميعاد اللي هتحضر فيه.'};if(F.groupId==='private'){if(String(F.pvTime||'').trim().length<3)return{pvTime:'اكتب ميعاد مجموعتك (اليوم والساعة).'};if(!F.pvOk)return{pv:'المجموعات البرايفت محتاجة اتفاق مسبق. علّم على التأكيد أو اختار ميعاد سنتر.'}}if(F.groupId==='other'&&!String(F.note||'').trim())return{other:'اكتب الميعاد اللي يناسبك.'};return null},
+ {t:'السنة والمجموعة',check(){if(!F.year)return{year:'اختار سنتك الدراسية.'};if(!F.groupId)return{grp:'اختار الميعاد اللي هتحضر فيه.'};if(F.groupId==='private'){if(String(F.pvTime||'').trim().length<3)return{pvTime:'اكتب ميعاد مجموعتك (اليوم والساعة).'};if(!F.pvOk)return{pv:'المجموعات البرايفت محتاجة اتفاق مسبق. علّم على التأكيد أو اختار ميعاد سنتر.'}}return null},
   h:()=>{loadSched(F.year);const gs=groupsFor(F.year),wait=F.year&&SLOAD[F.year]&&!gs.length;
   const opt=g=>`<button type="button" class="opt ${F.groupId===g.id?'sel':''}" data-g="${esc(g.id)}">${g.day?`${esc(g.day)} · ${esc(g.tm)}<small>${esc(g.place)}</small>`:esc(g.name)}</button>`;
   return `<h2>إنت في سنة كام؟</h2>
   <div class="opts">${CFG.years.map(y=>`<button type="button" class="opt ${F.year===y?'sel':''}" data-y="${y}">${YEARS[y][1]}<small>${YEARS[y][0]}</small></button>`).join('')}</div><div class="err" id="e_year"></div>
   ${F.year?`<h3 class="gh">هتحضر في أنهي ميعاد؟</h3>
   <div class="gk"><span class="tag blue">مواعيد السنتر</span> <span class="mute">احجز على طول</span></div>
-  ${wait?'<p class="mute">⏳ بنجيب المواعيد...</p>':gs.length?`<div class="opts">${gs.map(opt).join('')}</div>`:'<div class="note">مواعيد السنتر لسه متنزلتش. لو عندك ميعاد مفضّل اختار «ميعادي مش موجود» واكتبه.</div>'}
+  ${wait?'<p class="mute">⏳ بنجيب المواعيد...</p>':gs.length?`<div class="opts">${gs.map(opt).join('')}</div>`:'<div class="note">مواعيد السنتر لسه متنزلتش. كلّم المستر على الواتساب.</div>'}
   <div class="gk" style="margin-top:14px"><span class="tag or">مجموعة برايفت</span> <span class="mute">لو إنت في مجموعة برايفت وأكدت ميعادك مع المستر</span></div>
   <div class="opts"><button type="button" class="opt ${F.groupId==='private'?'sel':''}" data-g="private">أنا في مجموعة برايفت<small>هكتب الميعاد اللي أكدته مع المستر</small></button>
-  <button type="button" class="opt ${F.groupId==='other'?'sel':''}" data-g="other">ميعادي مش موجود<small>هكتب الميعاد اللي يناسبني</small></button></div>
+</div>
   <div class="err" id="e_grp"></div>
   ${F.groupId==='private'?`<label class="field" style="margin-top:14px">ميعاد مجموعتك البرايفت<small>اليوم والساعة اللي أكدتهم مع المستر، مثلاً: الحد والأربع 6 م</small><input class="input" id="pvTime" maxlength="80" value="${esc(F.pvTime)}"></label><div class="err" id="e_pvTime"></div>
   <div class="note warn"><b>خلّي بالك:</b> المجموعات البرايفت <b>مش حجز مفتوح</b>. اكتب ميعادك بس لو إنت متفق مع المجموعة والمستر أكّد معاك. لو لأ، اختار ميعاد سنتر أو كلّم المستر على الواتساب الأول.</div>
   <label class="chk"><input type="checkbox" id="pvOk" ${F.pvOk?'checked':''}><span>أنا متفق مع المجموعة دي، والمستر أكّد معايا.</span></label><div class="err" id="e_pv"></div>`:''}
-  ${F.groupId==='other'?`<label class="field" style="margin-top:14px">الميعاد اللي يناسبك<small>اليوم والساعة، والمستر هيرد عليك</small><input class="input" id="note" maxlength="300" value="${esc(F.note)}"></label><div class="err" id="e_other"></div>`:''}`:''}`}},
+  <div class="note" style="margin-top:14px">عايز تعرف لو في مواعيد برايفت فاضية؟ ابعت للمستر على الواتساب الأول.<br><a class="btn" style="margin-top:8px" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Hello Mr Omar, are there any private group times available?')}" target="_blank" rel="noopener">💬 اسأل المستر على الواتساب</a></div>`:''}`}},
  {t:'مراجعة وإرسال',check(){return F.ok?null:{ok:'علّم إن البيانات صح الأول.'}},
   h:()=>`<h2>راجع بياناتك</h2>
   <div class="rev">
@@ -73,9 +73,9 @@ const STEPS=[
    <div><span>رقمك</span><b>${esc(F.sp)}</b></div>
    <div><span>رقم ولي الأمر</span><b>${esc(F.pp)}</b></div>
    <div><span>السنة</span><b>${F.year?YEARS[F.year][0]:''}</b></div>
-   ${F.groupId==='private'?`<div><span>المجموعة</span><b>${esc(F.pvTime)} · Private</b></div>`:F.groupName?`<div><span>المجموعة</span><b>${esc(F.groupName)} · Center</b></div>`:''}${F.groupId==='other'?`<div><span>المجموعة</span><b>ميعاد تاني</b></div>`:''}
+   ${F.groupId==='private'?`<div><span>المجموعة</span><b>${esc(F.pvTime)} · Private</b></div>`:F.groupName?`<div><span>المجموعة</span><b>${esc(F.groupName)} · Center</b></div>`:''}
   </div>
-  <label class="field">ملاحظة للمستر (اختياري)<small>مثلاً ميعاد مفضّل أو أي حاجة عايز تقولها</small>
+  <label class="field">ملاحظة للمستر (اختياري)<small>أي حاجة عايز تقولها للمستر</small>
   <textarea class="input" id="note" rows="2" maxlength="300">${esc(F.note)}</textarea></label>
   <label class="chk"><input type="checkbox" id="ok" ${F.ok?'checked':''}><span>راجعت بياناتي وكلها صح.</span></label><div class="err" id="e_ok"></div>`}
 ];
@@ -110,7 +110,7 @@ function done(){
 async function submit(){
   await fbReady;if(!db){showErr({ok:'في مشكلة في الاتصال. جرّب تاني بعد شوية.'});return}
   const b=$('next');b.classList.add('loading');b.disabled=true;
-  const pv=F.groupId==='private',g=pv?{id:'private',name:String(F.pvTime||'').trim().slice(0,80),type:'private'}:groupsFor(F.year).find(x=>x.id===F.groupId);if(F.groupId&&F.groupId!=='other'&&!g){F.groupId='';showErr({ok:'المجموعة اللي اخترتها مبقتش موجودة. ارجع اختار تاني.'});b.classList.remove('loading');b.disabled=false;return}
+  const pv=F.groupId==='private',g=pv?{id:'private',name:String(F.pvTime||'').trim().slice(0,80),type:'private'}:groupsFor(F.year).find(x=>x.id===F.groupId);if(!g){F.groupId='';showErr({ok:'المجموعة اللي اخترتها مبقتش موجودة. ارجع اختار تاني.'});b.classList.remove('loading');b.disabled=false;return}
   const d={name:fmtName(F.name),studentPhone:F.sp,parentPhone:F.pp,year:F.year,groupId:g?g.id:'',groupName:g?g.name:'',groupType:g?g.type:'',privateConfirmed:!!(g&&g.type==='private'&&F.pvOk),note:String(F.note||'').trim().slice(0,300),status:'new',createdAt:FS.serverTimestamp()};
   try{
     await FS.setDoc(FS.doc(db,'registrations',F.sp),d);
@@ -133,7 +133,7 @@ $('stage').addEventListener('change',e=>{if(e.target.id==='ok'){F.ok=e.target.ch
 $('stage').addEventListener('click',e=>{
   const y=e.target.closest('[data-y]'),g=e.target.closest('[data-g]');
   if(y){if(F.year!==y.dataset.y){F.year=y.dataset.y;F.groupId='';F.groupName='';F.groupType='';F.pvOk=false}save();render()}
-  if(g){if(g.dataset.g==='other'||g.dataset.g==='private'){F.groupId=g.dataset.g;F.groupName='';F.groupType=g.dataset.g==='private'?'private':''}else{const x=groupsFor(F.year).find(z=>z.id===g.dataset.g);F.groupId=x.id;F.groupName=x.name;F.groupType=x.type}F.pvOk=false;save();render()}
+  if(g){if(g.dataset.g==='private'){F.groupId='private';F.groupName='';F.groupType='private'}else{const x=groupsFor(F.year).find(z=>z.id===g.dataset.g);F.groupId=x.id;F.groupName=x.name;F.groupType=x.type}F.pvOk=false;save();render()}
 });
 $('strip').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b&&+b.dataset.i<=cur){cur=+b.dataset.i;render()}});
 $('prev').addEventListener('click',()=>{if(cur){cur--;render()}});
